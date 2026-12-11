@@ -1,0 +1,31 @@
+{
+  "id": null,
+  "title": "TaskFlow API Monitoring",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total HTTP Requests",
+      "gridPos": {"h": 6, "w": 8, "x": 0, "y": 0},
+      "targets": [{"expr": "app_requests_total", "refId": "A"}]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Uptime (seconds)",
+      "gridPos": {"h": 6, "w": 8, "x": 8, "y": 0},
+      "targets": [{"expr": "app_uptime_seconds", "refId": "A"}]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Requests by Endpoint",
+      "gridPos": {"h": 8, "w": 16, "x": 0, "y": 6},
+      "targets": [{"expr": "app_endpoint_requests_total", "refId": "A"}]
+    }
+  ]
+}
