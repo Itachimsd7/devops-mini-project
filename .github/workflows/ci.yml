@@ -26,7 +26,7 @@ jobs:
       - name: Run pytest
         run: |
           cd devops-mini-project
-          pytest -v
+          python -m pytest -v
 
   build-and-push:
     needs: test
