@@ -30,11 +30,59 @@ def after_req(response):
 
 @app.route("/")
 def index():
-    return (
-        "<h1>DevOps Mini Project - TaskFlow API</h1>"
-        "<p>Status: Running | <a href='/health'>/health</a> | "
-        "<a href='/metrics'>/metrics</a> | <a href='/api/tasks'>/api/tasks</a></p>"
-    )
+    return """<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>TaskFlow</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; margin-bottom: 16px; }
+    input { flex: 1; padding: 8px; }
+    button { padding: 8px 12px; cursor: pointer; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #eee; }
+    .done { text-decoration: line-through; color: #888; }
+    small a { margin-right: 10px; color: #555; }
+  </style>
+</head>
+<body>
+  <h2>TaskFlow API</h2>
+  <form onsubmit="addTask(event)">
+    <input id="title" placeholder="New task..." required>
+    <button type="submit">Add</button>
+  </form>
+  <ul id="list"></ul>
+  <small><a href="/health">/health</a><a href="/metrics">/metrics</a><a href="/api/tasks">/api/tasks</a></small>
+  <script>
+    async function load() {
+      const res = await fetch('/api/tasks');
+      const data = await res.json();
+      document.getElementById('list').innerHTML = data.tasks.map(t =>
+        `<li>
+          <span class="${t.done ? 'done' : ''}" onclick="toggle(${t.id}, ${!t.done})" style="cursor:pointer">${t.title}</span>
+          <button onclick="del(${t.id})">x</button>
+        </li>`
+      ).join('');
+    }
+    async function addTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('title');
+      await fetch('/api/tasks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title: input.value}) });
+      input.value = '';
+      load();
+    }
+    async function toggle(id, done) {
+      await fetch(`/api/tasks/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({done}) });
+      load();
+    }
+    async function del(id) {
+      await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+      load();
+    }
+    load();
+  </script>
+</body>
+</html>"""
 
 
 @app.route("/health")
